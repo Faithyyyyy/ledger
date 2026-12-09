@@ -73,3 +73,23 @@ export default defineConfig([
 ])
 
 ```
+
+### Virtual scroll / DOM inspector demo
+
+The default transaction view uses TanStack Virtual with TanStack Table. It generates
+48,200 synthetic rows in browser memory from the API's sample records; this is a
+DOM-rendering demonstration, not server-side pagination or 48,200 real transactions.
+The original API-backed paginated view is available under **Server records · paginated**.
+
+- Rows are 36px tall, with eight overscan rows on either side of the visible window.
+- The counter reports the actual mounted data rows (usually around 34 in the middle,
+  fewer at the beginning/end), excluding the table header.
+- **DOM inspector** dims the unmounted space and outlines real mounted rows. New
+  DOM rows flash amber and rows fade at the viewport edges before unmounting; no
+  duplicate rows are retained for exit animations.
+- **Jump to random row** scrolls smoothly and the minimap tracks the actual scroll
+  position. The minimap is also a keyboard-accessible range control.
+- Reduced-motion preferences disable mount animations and make jumps immediate.
+
+Run the Express API in `server/` with `npm run dev`, and run Vite from the project
+root with `npm run dev` in another terminal.

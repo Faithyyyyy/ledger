@@ -5,6 +5,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Button from "./button";
+import VirtualTransactionTable from "./virtualTransactionTable";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useState, useEffect } from "react";
 
@@ -94,6 +95,7 @@ const columns: ColumnDef<Transaction>[] = [
 ];
 
 const TransactionTable = () => {
+  const [virtualDemo, setVirtualDemo] = useState(true);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -159,7 +161,13 @@ const TransactionTable = () => {
   const lastRow = Math.min((pageIndex + 1) * pageSize, totalRows);
 
   return (
-    <section aria-label="Transactions">
+    <section aria-label="Transactions" className="space-y-4">
+      <div role="group" aria-label="Table display mode" className="flex flex-wrap gap-2">
+        <Button variant={virtualDemo ? "primary" : "outline"} aria-pressed={virtualDemo} onClick={() => setVirtualDemo(true)}>Virtual scroll demo</Button>
+        <Button variant={!virtualDemo ? "primary" : "outline"} aria-pressed={!virtualDemo} onClick={() => setVirtualDemo(false)}>Server records · paginated</Button>
+      </div>
+      {virtualDemo ? <VirtualTransactionTable templates={transactions} columns={columns} /> : <>
+
       <div className="min-h-[clamp(24rem,34vw,54rem)] border border-[#CDD5CF] bg-white">
         <div
           className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-[#0B3D2E]"
@@ -169,8 +177,7 @@ const TransactionTable = () => {
         >
           <table className="w-full min-w-225 border-collapse text-left text-[clamp(0.875rem,1.09375vw,1.75rem)]">
             <caption className="sr-only">
-              Eight sample transactions for November 2026. Amounts are in US
-              dollars.
+              Server sample transactions. Amounts are in US dollars.
             </caption>
             <thead className="bg-[#0D1912] font-mono text-white">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -286,6 +293,7 @@ const TransactionTable = () => {
           </nav>
         </div>
       </div>
+      </>}
     </section>
   );
 };
