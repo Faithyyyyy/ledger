@@ -7,18 +7,8 @@ import {
 import Button from "./button";
 import VirtualTransactionTable from "./virtualTransactionTable";
 import type { ColumnDef } from "@tanstack/react-table";
-import { useState, useEffect } from "react";
-
-type Transaction = {
-  id: number;
-  date: string;
-  merchant: string;
-  category: string;
-  account: string;
-  amount: number;
-  status: "Cleared" | "Pending";
-  highlighted?: boolean;
-};
+import { useState } from "react";
+import type { Transaction } from "../../lib/transactions";
 
 const numberFormat = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -94,47 +84,8 @@ const columns: ColumnDef<Transaction>[] = [
   },
 ];
 
-const TransactionTable = () => {
+const TransactionTable = ({ transactions }: { transactions: Transaction[] }) => {
   const [virtualDemo, setVirtualDemo] = useState(true);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadTransactions() {
-      try {
-        const response = await fetch("/api/transactions");
-
-        if (!response.ok) {
-          throw new Error("Could not load transactions");
-        }
-
-        const result = await response.json();
-
-        if (!ignore) {
-          setTransactions(result.rows);
-        }
-      } catch (error) {
-        if (!ignore) {
-          setError(
-            error instanceof Error ? error.message : "Something went wrong",
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadTransactions();
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
   const table = useReactTable({
     data: transactions,
     columns,
@@ -143,18 +94,6 @@ const TransactionTable = () => {
     initialState: { pagination: { pageIndex: 0, pageSize: 5 } },
     getRowId: (row) => String(row.id),
   });
-  if (loading) {
-    return <p role="status">Loading transactions…</p>;
-  }
-
-  if (error) {
-    return (
-      <p role="alert" className="text-red-700">
-        {error}
-      </p>
-    );
-  }
-
   const { pageIndex, pageSize } = table.getState().pagination;
   const totalRows = table.getPrePaginationRowModel().rows.length;
   const firstRow = totalRows === 0 ? 0 : pageIndex * pageSize + 1;
